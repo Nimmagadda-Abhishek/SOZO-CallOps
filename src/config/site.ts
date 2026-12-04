@@ -23,6 +23,7 @@ export interface Plan {
   name: string
   monthly: number | null // null = custom pricing
   telecallers: string
+  telecallerLimit?: number
   leads: string
   highlights: string[]
   highlighted?: boolean
@@ -33,23 +34,26 @@ export const plans: Plan[] = [
     name: 'Starter',
     monthly: 5000,
     telecallers: 'Up to 3 telecallers',
+    telecallerLimit: 3,
     leads: '4,000 active leads',
-    highlights: ['Manual lead entry', 'Excel and CSV imports', 'Automatic lead distribution', 'Follow-up management', 'Basic performance reports'],
+    highlights: ['Manual lead entry', 'Excel imports', 'Lead assignment', 'Follow-up overview', 'Individual call reports'],
   },
   {
     name: 'Growth',
     monthly: 10000,
     telecallers: 'Up to 10 telecallers',
+    telecallerLimit: 10,
     leads: '15,000 active leads',
-    highlights: ['Everything in Starter', 'Campaign management', 'Advanced performance analytics', 'Attendance management', 'Employee targets'],
+    highlights: ['Lead directory and Excel imports', 'Equal or individual assignment', 'Call outcome tracking', 'Daily targets per telecaller'],
     highlighted: true,
   },
   {
     name: 'Professional',
     monthly: 20000,
     telecallers: 'Up to 25 telecallers',
+    telecallerLimit: 25,
     leads: '50,000 active leads',
-    highlights: ['Everything in Growth', 'Cloud telephony integration', 'Advanced reporting', 'API access', 'Custom lead statuses', 'Priority support'],
+    highlights: ['Lead directory and Excel imports', 'CSV export', 'Individual call reports', 'Daily targets per telecaller'],
   },
   {
     name: 'Enterprise',
@@ -61,12 +65,10 @@ export const plans: Plan[] = [
 ]
 
 export const faqs = [
-  { q: 'What is SOZO CallOps?', a: 'SOZO CallOps is a workspace for telecalling teams. You manage telecallers, import and distribute leads, track calls and follow-ups, and see team performance in one place.' },
-  { q: 'How does automatic lead distribution work?', a: 'You upload leads manually or from Excel or CSV. The system checks for duplicates, selects eligible telecallers, and assigns leads using the method you choose.' },
-  { q: 'Can I upload Excel files?', a: 'Yes. Excel and CSV imports are included in every plan.' },
-  { q: 'How are duplicate leads prevented?', a: 'Incoming records are compared against existing leads, and duplicates are flagged before they can be assigned to a second telecaller.' },
-  { q: 'Can I monitor individual telecaller performance?', a: 'Yes. Calls, connections, follow-ups, conversions and targets are tracked per telecaller and rolled up into team reports.' },
-  { q: 'Can I change my subscription plan?', a: 'Contact our team to change your plan. Self-serve plan changes are not available yet.' },
-  { q: 'How is my business data protected?', a: 'Each business workspace is isolated from the others, and access is role-based. Full security details are on our security page once published.' },
-  { q: 'Is cloud telephony included?', a: 'Cloud telephony is available on the Professional plan and above. Telephony minutes are billed separately by the provider.' },
+  { q: 'What is SOZO CallOps?', a: 'SOZO CallOps is a workspace for managing leads, telecaller assignments, logged call outcomes and follow-ups.' },
+  { q: 'How are leads assigned?', a: 'Choose an even split across your workspace or assign the full batch to one telecaller. An even split starts with the caller who has the fewest pending leads.' },
+  { q: 'What does the Excel import require?', a: 'Use an .xlsx file with Name, Mobile and Email columns on its first worksheet. You can add up to 200 leads per import.' },
+  { q: 'What can an owner see?', a: 'The owner can see the lead directory, assignments and each telecaller’s logged call outcomes, seven-day activity and daily target.' },
+  { q: 'How does checkout work?', a: 'Review your selected plan and billing period, then complete payment through Razorpay. The signup screen shows your owner credentials after payment is confirmed.' },
+  { q: 'How do team members sign in?', a: 'Owners and telecallers use separate sign-in pages. Telecallers sign in with their email or telecaller ID and password.' },
 ]

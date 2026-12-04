@@ -28,3 +28,15 @@
   outline: none !important;
   box-shadow: none !important;
 }
+.brand-stage {
+  background: radial-gradient(ellipse at 85% 20%, #184b53 0, transparent 55%),
+              radial-gradient(ellipse at 20% 100%, #162e55 0, transparent 58%), #0b1629;
+}
+
+.workspace-surface {
+  background: linear-gradient(180deg, #eef4fa 0, #f8fafc 20rem);
+}
+
+.public-footer {
+  background: #f4f7fa;
+}

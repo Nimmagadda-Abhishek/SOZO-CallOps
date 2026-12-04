@@ -1,16 +1,16 @@
 const steps = [
-  { title: 'Register your business', text: 'Create your workspace and set your time zone and language.' },
-  { title: 'Add your telecalling team', text: 'Invite telecallers and managers, with the access each role needs.' },
-  { title: 'Upload or create your leads', text: 'Bring leads in from Excel or CSV, or add them one at a time.' },
-  { title: 'Track performance and grow', text: 'Follow calls, follow-ups and conversions as they happen.' },
+  { title: 'Register your business', text: 'Enter your business details and choose a plan.' },
+  { title: 'Add your telecalling team', text: 'Create telecaller accounts and share their sign-in details.' },
+  { title: 'Upload or create your leads', text: 'Import Excel leads or add them one at a time, then choose how to assign them.' },
+  { title: 'Review call activity', text: 'Review logged outcomes, follow-ups and individual call targets.' },
 ]
 
 export function HowItWorks() {
   return (
-    <section className="bg-mist py-24">
+    <section className="bg-white py-20">
       <div className="mx-auto max-w-[1280px] px-5 lg:px-8">
         <h2 className="max-w-xl text-[clamp(1.875rem,3.5vw,2.75rem)] font-bold leading-tight tracking-[-0.01em]">
-          Get your team up and running in minutes.
+          Set up your calling workflow
         </h2>
         <ol className="mt-14 grid gap-8 md:grid-cols-4">
           {steps.map((s, i) => (

@@ -1,8 +1,7 @@
 import { Navbar } from '../components/Navbar'
 import { Hero } from '../components/Hero'
 import { Industries } from '../components/Industries'
-import { Problem } from '../components/Problem'
-import { Distribution } from '../components/Distribution'
+import { ProductAssurance } from '../components/ProductAssurance'
 import { Features } from '../components/Features'
 import { HowItWorks } from '../components/HowItWorks'
 import { Pricing } from '../components/Pricing'
@@ -17,10 +16,9 @@ export function LandingPage() {
       <Navbar />
       <main id="main">
         <Hero />
-        <Industries />
-        <Problem />
-        <Distribution />
+        <ProductAssurance />
         <Features />
+        <Industries />
         <HowItWorks />
         <Pricing />
         <Faq />

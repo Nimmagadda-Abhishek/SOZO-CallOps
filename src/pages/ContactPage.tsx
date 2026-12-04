@@ -48,7 +48,7 @@ export function ContactPage() {
   return (
     <>
       <Navbar onLandingPage={false} />
-      <main className="bg-mist px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-20">
+      <main className="workspace-surface px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-20">
         <div className="mx-auto grid max-w-6xl overflow-hidden rounded-3xl border border-line bg-white shadow-xl shadow-slate-900/5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div className="relative isolate flex flex-col justify-between gap-8 bg-navy px-6 py-8 sm:px-10 sm:py-10 lg:px-12 lg:py-14">
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_bottom_right,rgba(37,99,235,0.35),transparent_70%)]" />

@@ -1,15 +1,4 @@
-export interface CheckoutOrder {
-  key: string
-  orderId: string
-  amount: number
-  currency: string
-}
-
-export interface PaymentProof {
-  razorpay_order_id: string
-  razorpay_payment_id: string
-  razorpay_signature: string
-}
+import type { PaymentProof } from './api'
 
 type Checkout = new (options: {
   key: string
@@ -39,17 +28,4 @@ export function loadCheckout(): Promise<Checkout> {
     throw error
   })
   return loading
-}
-
-export async function paymentRequest<T>(endpoint: string, body: unknown): Promise<T> {
-  const response = await fetch('/api/payments/' + endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  const result = await response.json().catch(() => null)
-  if (!response.ok || !result) {
-    throw new Error(result?.error ?? 'Payment service is unavailable. Try again.')
-  }
-  return result
 }

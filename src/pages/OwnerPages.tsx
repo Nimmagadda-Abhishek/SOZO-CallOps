@@ -3,9 +3,15 @@ import type { FormEvent, ReactNode } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { AlertCircle, BarChart3, Check, Info, LayoutDashboard, List, Loader2, LogOut, Settings, Users } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ownerRequest } from '../lib/owner'
-import type { OwnerWorkspace } from '../lib/owner'
+import { api } from '../lib/api'
+import type { OwnerWorkspace } from '../lib/api'
 import { Navbar } from '../components/Navbar'
+import { Logo } from '../components/Logo'
+import { OwnerOverview } from '../components/OwnerOverview'
+import { OwnerAnalytics } from './OwnerAnalytics'
+import { OwnerTelecallers } from './OwnerTelecallers'
+import { OwnerLeads } from './OwnerLeads'
+import { OwnerSettings } from './OwnerSettings'
 
 const ease = [0.22, 1, 0.36, 1] as const
 const inputClass =
@@ -23,7 +29,8 @@ export function OwnerLoginPage() {
     setBusy(true)
     setError('')
     try {
-      await ownerRequest<OwnerWorkspace>('login', Object.fromEntries(new FormData(event.currentTarget)))
+      const form = new FormData(event.currentTarget)
+      await api.ownerLogin({ identifier: String(form.get('identifier') ?? ''), password: String(form.get('password') ?? '') })
       navigate('/owner/dashboard', { replace: true })
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Could not sign in.')
@@ -35,7 +42,7 @@ export function OwnerLoginPage() {
   return (
     <MotionConfig reducedMotion="user">
       <Navbar onLandingPage={false} />
-      <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-mist px-4 py-12">
+      <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center workspace-surface px-4 py-12">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -66,6 +73,7 @@ export function OwnerLoginPage() {
               {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
+            <Link to="/telecaller/login" className="mt-4 block text-center text-sm font-semibold text-blue hover:underline">Telecaller sign-in</Link>
           </form>
         </motion.div>
       </main>
@@ -75,9 +83,9 @@ export function OwnerLoginPage() {
 
 const sections = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'analytics', label: 'Analytics', icon: BarChart3, description: 'Call activity and performance reports will appear here when analytics is connected.' },
-  { id: 'telecallers', label: 'Telecallers', icon: Users, description: 'Your telecalling team will appear here when team management is connected.' },
-  { id: 'leads', label: 'Leads', icon: List, description: 'Your sales leads will appear here when lead management is connected.' },
+  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+  { id: 'telecallers', label: 'Telecallers', icon: Users },
+  { id: 'leads', label: 'Leads', icon: List },
   { id: 'settings', label: 'Settings', icon: Settings },
 ]
 
@@ -93,7 +101,7 @@ export function OwnerDashboardPage() {
 
   useEffect(() => {
     let active = true
-    ownerRequest<OwnerWorkspace>('dashboard')
+    api.ownerDashboard()
       .then((result) => { if (active) setWorkspace(result) })
       .catch((failure: Error) => { if (active) setLoadError(failure.message) })
     return () => { active = false }
@@ -106,7 +114,11 @@ export function OwnerDashboardPage() {
     setError('')
     setNotice('')
     try {
-      await ownerRequest('password', Object.fromEntries(new FormData(form)))
+      const details = new FormData(form)
+      await api.changeOwnerPassword({
+        currentPassword: String(details.get('currentPassword') ?? ''),
+        newPassword: String(details.get('newPassword') ?? ''),
+      })
       form.reset()
       setWorkspace((ws) => ws && { ...ws, mustChangePassword: false })
       setNotice('Password updated.')
@@ -120,7 +132,7 @@ export function OwnerDashboardPage() {
   async function signOut() {
     setError('')
     try {
-      await ownerRequest('logout', {})
+      await api.ownerLogout()
       navigate('/owner/login', { replace: true })
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Could not sign out.')
@@ -129,18 +141,18 @@ export function OwnerDashboardPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-mist text-navy">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-white/90 px-4 backdrop-blur-md sm:px-6">
-          <Link to="/owner/dashboard" className="shrink-0 font-display text-lg font-bold tracking-tight">SOZO CallOps</Link>
+      <div className="workspace-surface min-h-screen text-navy">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-line bg-white/90 px-3 backdrop-blur-md sm:gap-4 sm:px-6">
+          <Link to="/owner/dashboard" className="shrink-0"><Logo /></Link>
           {workspace && (
-            <motion.span
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="min-w-0 truncate text-right text-sm font-semibold sm:text-base"
-              title={workspace.businessName}
+              className="flex min-w-0 flex-col items-end gap-0.5 text-right sm:flex-row sm:items-center sm:gap-3"
             >
-              {workspace.businessName}
-            </motion.span>
+              <SubscriptionCountdown end={workspace.subscriptionEndsAt} estimated={workspace.subscriptionEndEstimated} />
+              <span className="max-w-full truncate text-xs font-semibold sm:max-w-[35vw] sm:text-base" title={workspace.businessName}>{workspace.businessName}</span>
+            </motion.div>
           )}
         </header>
 
@@ -185,7 +197,7 @@ export function OwnerDashboardPage() {
           )}
 
           <main className={`min-w-0 p-4 sm:p-8 ${workspace ? '' : 'md:col-span-2'}`}>
-            <div className="mx-auto max-w-4xl">
+            <div className={current.id === 'settings' ? 'mx-auto max-w-4xl' : 'mx-auto max-w-7xl'}>
               <AnimatePresence>{error && <ErrorMessage message={error} />}</AnimatePresence>
 
               {loadError ? (
@@ -209,33 +221,18 @@ export function OwnerDashboardPage() {
                     transition={{ duration: 0.25, ease }}
                     className="space-y-6"
                   >
-                    <h1 id="owner-section-title" className="font-display text-3xl font-bold tracking-tight">{current.label}</h1>
+                    {current.id !== 'leads' && current.id !== 'telecallers' && <h1 id="owner-section-title" className="font-display text-3xl font-bold tracking-tight">{current.label}</h1>}
 
-                    {current.id === 'dashboard' && (
-                      <>
-                        <motion.div
-                          initial="hidden"
-                          animate="show"
-                          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08 } } }}
-                          className="grid gap-4 sm:grid-cols-2"
-                        >
-                          <StatCard label="Plan" value={workspace.plan} hint={`${workspace.billing} billing`} />
-                          <StatCard label="Owner" value={workspace.name} hint={workspace.email} />
-                        </motion.div>
-                        <section className={panelClass} aria-labelledby="business-details">
-                          <h2 id="business-details" className="font-display text-lg font-bold">Business details</h2>
-                          <dl className="mt-5 grid gap-5 text-sm sm:grid-cols-2">
-                            <div><dt className="font-semibold text-slate-600">Business name</dt><dd className="mt-1 font-medium">{workspace.businessName}</dd></div>
-                            <div><dt className="font-semibold text-slate-600">Business ID</dt><dd className="mt-1 break-all font-mono text-[13px]">{workspace.businessId}</dd></div>
-                          </dl>
-                        </section>
-                      </>
-                    )}
+                    {current.id === 'dashboard' && <OwnerOverview workspace={workspace} />}
+                    {current.id === 'analytics' && <OwnerAnalytics />}
+                    {current.id === 'telecallers' && <OwnerTelecallers plan={workspace.plan} />}
+                    {current.id === 'leads' && <OwnerLeads />}
 
                     {current.id === 'settings' && (
-                      <form onSubmit={updatePassword} className={`${panelClass} space-y-6`}>
+                      <OwnerSettings workspace={workspace} onWorkspace={setWorkspace} security={
+                      <form onSubmit={updatePassword} className="mt-5 space-y-5">
                         <div>
-                          <h2 className="font-display text-lg font-bold">Change password</h2>
+                          <h3 className="font-display text-base font-bold">Change password</h3>
                           {workspace.mustChangePassword && (
                             <p role="note" className="mt-3 flex gap-3 rounded-xl bg-amber-50 p-3.5 text-sm text-amber-900">
                               <Info size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
@@ -269,14 +266,9 @@ export function OwnerDashboardPage() {
                           </AnimatePresence>
                         </div>
                       </form>
+                      } />
                     )}
 
-                    {current.id !== 'dashboard' && current.id !== 'settings' && (
-                      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-                        <current.icon size={28} aria-hidden="true" className="mx-auto text-slate-400" />
-                        <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-slate-600">{current.description}</p>
-                      </div>
-                    )}
                   </motion.section>
                 </AnimatePresence>
               )}
@@ -290,17 +282,24 @@ export function OwnerDashboardPage() {
 
 const panelClass = 'rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8'
 
-function StatCard({ label, value, hint }: { label: string; value: string; hint: string }) {
-  return (
-    <motion.div
-      variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease } } }}
-      className={panelClass}
-    >
-      <p className="text-sm font-semibold text-slate-600">{label}</p>
-      <p className="mt-2 truncate font-display text-2xl font-bold">{value}</p>
-      <p className="mt-1 truncate text-sm text-slate-600">{hint}</p>
-    </motion.div>
-  )
+function SubscriptionCountdown({ end, estimated }: { end?: string; estimated?: boolean }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
+  const remaining = end ? Date.parse(end) - now : NaN
+  const day = 86_400_000
+  const days = Math.ceil(remaining / day)
+  const label = !Number.isFinite(remaining) ? 'Plan end unavailable'
+    : remaining <= 0 ? 'Plan expired'
+    : remaining < day ? 'Less than 1 day left'
+    : days + ' days left'
+  return <Link to="?section=settings&tab=subscription"
+    className={`max-w-full truncate rounded-full px-2 py-0.5 text-[11px] font-semibold sm:px-3 sm:py-1 sm:text-xs ${remaining <= 0 ? 'bg-amber-50 text-amber-900' : 'bg-teal/10 text-teal'}`}
+    title={end ? (estimated ? 'Estimated end: ' : 'Plan ends: ') + new Date(end).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST' : undefined}>
+    {estimated && remaining > 0 ? 'Est. ' : ''}{estimated && remaining <= 0 ? 'Estimated term ended' : label}
+  </Link>
 }
 
 function Skeleton() {

@@ -4,10 +4,9 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Check, CircleCheck, Loader2 } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { billing, plans } from '../config/site'
-import { loadCheckout, paymentRequest } from '../lib/razorpay'
-import type { CheckoutOrder, PaymentProof } from '../lib/razorpay'
-import { ownerRequest } from '../lib/owner'
-import type { OwnerCredentials } from '../lib/owner'
+import { loadCheckout } from '../lib/razorpay'
+import { api } from '../lib/api'
+import type { CheckoutOrder, OwnerCredentials, PaymentProof } from '../lib/api'
 import { Footer } from '../components/Footer'
 import { Navbar } from '../components/Navbar'
 
@@ -15,6 +14,7 @@ const signupPlans = plans.filter((plan) => plan.monthly !== null)
 const steps = [
   { label: 'Contact details', detail: 'Your name, mobile and work email' },
   { label: 'Business details', detail: 'The company this workspace is for' },
+  { label: 'Billing address', detail: 'Enter the address to include on your invoice' },
   { label: 'Choose a plan', detail: 'Pick a plan and billing period' },
 ]
 const formatPrice = (value: number) => `${billing.currency}${Math.round(value).toLocaleString('en-IN')}`
@@ -37,6 +37,7 @@ export function SignupPage() {
   const [step, setStep] = useState(0)
   const [direction, setDirection] = useState(1)
   const [contact, setContact] = useState({ name: '', mobile: '', email: '', businessName: '' })
+  const [billingAddress, setBillingAddress] = useState('')
   const [status, setStatus] = useState<'idle' | 'saving' | 'verifying' | 'saved'>('idle')
   const [credentials, setCredentials] = useState<OwnerCredentials>()
   const [openingDashboard, setOpeningDashboard] = useState(false)
@@ -79,7 +80,7 @@ export function SignupPage() {
     setStatus('verifying')
     setError('')
     try {
-      const result = await paymentRequest<OwnerCredentials>('verify', payment)
+      const result = await api.verifyPayment(payment)
       if (!result.businessId) throw new Error('Payment confirmation is unavailable. Check again.')
       setCredentials(result)
       setStatus('saved')
@@ -94,7 +95,7 @@ export function SignupPage() {
     setOpeningDashboard(true)
     setError('')
     try {
-      await ownerRequest('login', { identifier: credentials.businessId, password: credentials.password })
+      await api.ownerLogin({ identifier: credentials.businessId, password: credentials.password })
       navigate('/owner/dashboard', { replace: true })
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Could not open your dashboard.')
@@ -110,7 +111,7 @@ export function SignupPage() {
       goToStep(step + 1)
       return
     }
-    const details = { ...contact, plan, billing: period }
+    const details = { ...contact, billingAddress, plan, billing: period }
     setStatus('saving')
     setError('')
 
@@ -118,7 +119,7 @@ export function SignupPage() {
       const Checkout = await loadCheckout()
       const form = JSON.stringify(details)
       if (currentOrder.current?.form !== form) {
-        const order = await paymentRequest<CheckoutOrder>('orders', details)
+        const order = await api.createPaymentOrder(details)
         currentOrder.current = { form, order }
       }
       const { key, orderId, amount, currency } = currentOrder.current.order
@@ -149,7 +150,7 @@ export function SignupPage() {
   return (
     <MotionConfig reducedMotion="user">
       <Navbar onLandingPage={false} />
-      <main className="bg-mist px-4 py-10 sm:px-6 lg:py-16">
+      <main className="workspace-surface px-4 py-10 sm:px-6 lg:py-16">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
@@ -313,6 +314,16 @@ export function SignupPage() {
                     )}
 
                     {step === 2 && (
+                      <label className="mt-5 block text-sm font-semibold">
+                        Full billing address
+                        <textarea required minLength={8} maxLength={350} rows={4} value={billingAddress}
+                          onChange={(event) => setBillingAddress(event.target.value)}
+                          className={inputClass + ' !h-auto py-3'} autoComplete="street-address"
+                          placeholder="Street, city, state, postal code, country" />
+                      </label>
+                    )}
+
+                    {step === 3 && (
                       <fieldset disabled={busy || Boolean(proof)} className="mt-7 space-y-6">
                         <legend className="sr-only">Plan and billing period</legend>
 

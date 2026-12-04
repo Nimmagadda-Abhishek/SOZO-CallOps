@@ -1,126 +1,58 @@
-import { motion } from 'framer-motion'
-import { Bell, CalendarCheck, Target, UserPlus } from 'lucide-react'
-import { Counter } from './Counter'
+import { ChartNoAxesColumn, List, PhoneCall, Users } from 'lucide-react'
 
-// Illustrative demo data only.
-const stats = [
-  { label: 'Total leads', value: 4850 },
-  { label: 'Active telecallers', value: 24 },
-  { label: 'Calls today', value: 1240 },
-  { label: 'Connected calls', value: 840 },
-  { label: 'Conversions', value: 186 },
-  { label: 'Pending follow-ups', value: 342 },
+const outcomes = [
+  { label: 'Interested', count: 18, color: 'bg-teal' },
+  { label: 'Not interested', count: 10, color: 'bg-slate-400' },
+  { label: 'Call again', count: 14, color: 'bg-blue' },
 ]
-const week = [
-  { day: 'Mon', calls: 62 }, { day: 'Tue', calls: 78 }, { day: 'Wed', calls: 71 },
-  { day: 'Thu', calls: 90 }, { day: 'Fri', calls: 84 }, { day: 'Sat', calls: 48 },
+const leads = [
+  { initials: 'RM', name: 'Riya Mehta', owner: 'Priya R.', status: 'Pending' },
+  { initials: 'AV', name: 'Arjun Verma', owner: 'Rahul M.', status: 'Converted' },
+  { initials: 'SK', name: 'Sneha Kumar', owner: 'Priya R.', status: 'Pending' },
 ]
-const leaderboard = [
-  { name: 'Ananya R.', conv: 31 }, { name: 'Rahul M.', conv: 27 }, { name: 'Sneha K.', conv: 24 },
-]
-const statuses = [
-  { label: 'New', pct: 38, color: 'bg-blue' },
-  { label: 'Contacted', pct: 27, color: 'bg-teal' },
-  { label: 'Interested', pct: 21, color: 'bg-navy' },
-  { label: 'Converted', pct: 14, color: 'bg-emerald-500' },
-]
-const max = Math.max(...week.map((w) => w.calls))
-
-const item = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } },
-}
 
 export function DashboardPreview() {
   return (
-    <motion.div
-      className="relative"
-      initial="hidden"
-      animate="show"
-      variants={{ show: { transition: { staggerChildren: 0.08 } } }}
-      role="img"
-      aria-label="Illustrative SOZO CallOps dashboard with sample data"
-    >
-      <motion.div variants={item} className="rounded-2xl border border-line bg-white shadow-[0_20px_50px_-20px_rgba(15,23,42,0.25)]">
-        <div className="flex items-center justify-between border-b border-line px-5 py-3">
-          <p className="text-sm font-semibold">Team overview</p>
-          <span className="text-xs text-muted">Sample data</span>
+    <figure aria-label="Illustrative CallOps workspace preview" className="min-w-0 rounded-[1.65rem] border border-white/20 bg-white/10 p-2 shadow-2xl shadow-black/30 sm:p-3">
+      <div className="overflow-hidden rounded-2xl bg-mist text-navy">
+        <div className="flex items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 sm:px-5">
+          <div className="flex items-center gap-2 text-sm font-bold"><PhoneCall size={16} className="text-teal" aria-hidden="true" /> SOZO CallOps</div>
+          <span className="text-xs font-medium text-slate-600">Illustrative data</span>
         </div>
-
-        <div className="grid grid-cols-3 gap-px bg-line">
-          {stats.map((s) => (
-            <motion.div key={s.label} variants={item} className="bg-white p-3">
-              <p className="text-[11px] text-muted">{s.label}</p>
-              <p className="font-display text-xl font-bold tabular-nums"><Counter to={s.value} /></p>
-            </motion.div>
-          ))}
-        </div>
-
-        <div className="grid gap-5 p-5 sm:grid-cols-5">
-          <motion.div variants={item} className="sm:col-span-3">
-            <p className="mb-3 text-xs font-medium text-muted">Calls this week</p>
-            <div className="flex h-28 items-end gap-2">
-              {week.map((w, i) => (
-                <div key={w.day} className="flex flex-1 flex-col items-center gap-1">
-                  <motion.div
-                    className="w-full rounded-t bg-blue/85"
-                    initial={{ height: 0 }}
-                    animate={{ height: `${(w.calls / max) * 100}%` }}
-                    transition={{ duration: 0.7, delay: 0.3 + i * 0.06, ease: 'easeOut' }}
-                  />
-                  <span className="text-[10px] text-muted">{w.day}</span>
+        <div className="grid sm:grid-cols-[7rem_minmax(0,1fr)]">
+          <div className="hidden space-y-3 border-r border-line bg-white p-3 text-[11px] font-semibold text-slate-600 sm:block">
+            <div className="flex items-center gap-2 rounded-lg bg-blue/10 p-2 text-blue"><ChartNoAxesColumn size={13} aria-hidden="true" /> Overview</div>
+            <div className="flex items-center gap-2 p-2"><Users size={13} aria-hidden="true" /> Team</div>
+            <div className="flex items-center gap-2 p-2"><List size={13} aria-hidden="true" /> Leads</div>
+          </div>
+          <div className="min-w-0 space-y-3 p-3 sm:p-4">
+            <div className="flex items-center justify-between"><p className="font-display text-sm font-bold">Workspace overview</p><span className="text-[10px] text-slate-600">Last 7 days</span></div>
+            <dl className="grid grid-cols-3 gap-2">
+              {[['Open leads', '68'], ['Calls logged', '42'], ['Converted leads', '9']].map(([label, value]) => (
+                <div key={label} className="rounded-xl border border-line bg-white p-2.5"><dt className="text-[10px] font-medium text-slate-600">{label}</dt><dd className="mt-1 font-display text-xl font-bold tabular-nums">{value}</dd></div>
+              ))}
+            </dl>
+            <div className="rounded-xl border border-line bg-white p-3">
+              <p className="mb-2 text-xs font-bold">Call outcomes</p>
+              {outcomes.map(({ label, count, color }) => (
+                <div key={label} className="grid grid-cols-[5.4rem_1fr_1.3rem] items-center gap-2 py-1 text-[10px]">
+                  <span>{label}</span><div className="h-1.5 rounded-full bg-mist"><div className={'h-full rounded-full ' + color} style={{ width: count / 18 * 100 + '%' }} /></div><span className="text-right tabular-nums">{count}</span>
                 </div>
               ))}
             </div>
-          </motion.div>
-
-          <motion.div variants={item} className="space-y-2 sm:col-span-2">
-            <p className="text-xs font-medium text-muted">Leaderboard</p>
-            {leaderboard.map((p, i) => (
-              <div key={p.name} className="flex items-center justify-between text-sm">
-                <span>{i + 1}. {p.name}</span>
-                <span className="font-semibold tabular-nums">{p.conv}</span>
-              </div>
-            ))}
-          </motion.div>
-
-          <motion.div variants={item} className="space-y-2 sm:col-span-5">
-            <p className="text-xs font-medium text-muted">Lead status</p>
-            <div className="flex h-2.5 overflow-hidden rounded-full bg-mist">
-              {statuses.map((s) => (
-                <div key={s.label} className={s.color} style={{ width: `${s.pct}%` }} />
-              ))}
+            <div className="rounded-xl border border-line bg-white p-3">
+              <p className="mb-1 text-xs font-bold">Recent assignments</p>
+              <ul className="divide-y divide-line">{leads.map(({ initials, name, owner, status }) => (
+                <li key={name} className="flex items-center gap-2 py-2 text-[10px]">
+                  <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-blue/10 font-semibold text-blue">{initials}</span>
+                  <span className="min-w-0 flex-1 truncate font-semibold">{name}</span><span className="hidden text-slate-600 min-[375px]:inline">{owner}</span>
+                  <span className={'rounded-full px-2 py-0.5 font-semibold ' + (status === 'Converted' ? 'bg-teal/10 text-teal' : 'bg-amber-50 text-amber-900')}>{status}</span>
+                </li>
+              ))}</ul>
             </div>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-              {statuses.map((s) => (
-                <span key={s.label}>{s.label} {s.pct}%</span>
-              ))}
-            </div>
-          </motion.div>
+          </div>
         </div>
-      </motion.div>
-
-      {/* Floating notifications (illustrative) */}
-      <FloatingCard className="-left-4 top-24 hidden sm:flex" delay={0.9} icon={<UserPlus size={16} />} text="250 leads assigned successfully" />
-      <FloatingCard className="-right-3 top-8 hidden sm:flex" delay={1.1} icon={<Target size={16} />} text="Daily calling target achieved" />
-      <FloatingCard className="-bottom-4 right-10 hidden sm:flex" delay={1.3} icon={<CalendarCheck size={16} />} text="New follow-up scheduled" />
-      <div className="mt-6 flex items-center gap-2 text-xs text-muted sm:hidden">
-        <Bell size={14} aria-hidden /> Notifications: 250 leads assigned, target achieved, follow-up scheduled.
       </div>
-    </motion.div>
-  )
-}
-
-function FloatingCard({ className, delay, icon, text }: { className: string; delay: number; icon: React.ReactNode; text: string }) {
-  return (
-    <motion.div
-      className={`absolute items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 text-xs font-medium shadow-lg ${className}`}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.5 }}
-    >
-      <span className="grid h-6 w-6 place-items-center rounded-md bg-teal/10 text-teal">{icon}</span>
-      {text}
-    </motion.div>
+    </figure>
   )
 }
