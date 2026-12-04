@@ -67,9 +67,11 @@ export interface PaymentProof {
   razorpay_signature: string
 }
 
+const API_BASE_URL = 'https://sozo-call-ops-backend.onrender.com/api'
+
 async function request<T>(path: string, fallback: string, body?: unknown): Promise<T> {
-  const response = await fetch('/api' + path, {
-    credentials: 'same-origin',
+  const response = await fetch(API_BASE_URL + path, {
+    credentials: 'include',
     ...(body === undefined ? {} : {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
