@@ -89,6 +89,12 @@ async function request<T>(path: string, fallback: string, body?: unknown): Promi
 const ownerUnavailable = 'The workspace service is unavailable.'
 const paymentUnavailable = 'Payment service is unavailable. Try again.'
 
+export interface TelecallerInvite {
+  appUrl?: string
+  signInUrl?: string
+  emailQueued: boolean
+}
+
 export interface Telecaller {
   _id: string
   name: string
@@ -196,7 +202,7 @@ export const api = {
     request<{ created: number }>('/owner/leads', ownerUnavailable, { leads, ...assignment }),
   listTelecallers: () => request<TelecallerSummary[]>('/owner/telecallers', ownerUnavailable),
   addTelecaller: (details: { name: string; email: string; mobile: string }) =>
-    request<TelecallerSummary & { loginId: string; password: string }>('/owner/telecallers', ownerUnavailable, details),
+    request<TelecallerSummary & { loginId: string; password: string; invite: TelecallerInvite }>('/owner/telecallers', ownerUnavailable, details),
   telecallerLogin: (details: { identifier: string; password: string }) =>
     request<void>('/telecaller/login', 'Telecaller sign-in is unavailable.', details),
   telecallerWorkspace: () =>

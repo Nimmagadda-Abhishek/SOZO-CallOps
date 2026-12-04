@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ChevronRight, Download, Filter, Plus, Search } from 'lucide-react'
 import { api } from '../lib/api'
-import type { AssignedLead, Telecaller, TelecallerCounts, TelecallerSummary } from '../lib/api'
+import type { AssignedLead, Telecaller, TelecallerCounts, TelecallerInvite, TelecallerSummary } from '../lib/api'
 import { OwnerTelecallerAnalytics } from './OwnerTelecallerAnalytics'
 import { plans } from '../config/site'
 
@@ -30,7 +30,8 @@ function CallerDirectory({ plan }: { plan: string }) {
   const [callers, setCallers] = useState<TelecallerSummary[]>()
   const [loadError, setLoadError] = useState('')
   const [adding, setAdding] = useState(false)
-  const [credentials, setCredentials] = useState<{ loginId: string; password: string }>()
+  const [credentials, setCredentials] = useState<{ loginId: string; password: string; email: string; invite: TelecallerInvite }>()
+  const [copyStatus, setCopyStatus] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -40,6 +41,26 @@ function CallerDirectory({ plan }: { plan: string }) {
       .catch((failure: unknown) => { if (active) setLoadError(errorText(failure)) })
     return () => { active = false }
   }, [])
+
+  const signInUrl = credentials?.invite.signInUrl ?? new URL('/telecaller/login', window.location.origin).href
+  const inviteLink = credentials?.invite.appUrl ?? signInUrl
+  const invitation = credentials && [
+    'Your SOZO CallOps telecaller account',
+    'Telecaller ID: ' + credentials.loginId,
+    'Email: ' + credentials.email,
+    'Initial password: ' + credentials.password,
+    ...(credentials.invite.appUrl ? ['Telecaller app: ' + credentials.invite.appUrl] : []),
+    'Web sign-in: ' + signInUrl,
+  ].join('\n')
+
+  async function copyInvite(value: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopyStatus(label + ' copied.')
+    } catch {
+      setCopyStatus('Could not copy automatically. Select and copy the text below.')
+    }
+  }
 
   const modalOpen = adding || Boolean(credentials)
 
@@ -81,10 +102,11 @@ function CallerDirectory({ plan }: { plan: string }) {
     setSaving(true)
     setError('')
     try {
-      const { password, ...caller } = await api.addTelecaller({
+      const { password, invite, ...caller } = await api.addTelecaller({
         name: String(form.get('name')), email: String(form.get('email')), mobile: String(form.get('mobile')),
       })
-      setCredentials({ loginId: caller.loginId, password })
+      setCredentials({ loginId: caller.loginId, email: caller.email, password, invite })
+      setCopyStatus('')
       setCallers((previous) => [...(previous ?? []), caller].sort((a, b) => a.name.localeCompare(b.name)))
       setAdding(false)
     } catch (failure) {
@@ -148,15 +170,21 @@ function CallerDirectory({ plan }: { plan: string }) {
       {credentials && (
         <section className={panel + ' space-y-3'} aria-labelledby="telecaller-created">
           <h2 id="telecaller-created" className="font-display text-lg font-bold">Telecaller created</h2>
-          <p className="text-sm text-slate-600">Save these credentials now. The password is shown only here.</p>
+          <p className="text-sm text-slate-600">{credentials.invite.emailQueued ? 'Invitation email queued for ' + credentials.email + '.' : 'The invitation email could not be queued. Share the login details directly.'}</p>
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             <div><dt className="font-semibold">Telecaller ID</dt><dd className="break-all font-mono">{credentials.loginId}</dd></div>
-            <div><dt className="font-semibold">Password</dt><dd className="break-all font-mono">{credentials.password}</dd></div>
+            <div><dt className="font-semibold">Initial password</dt><dd className="break-all font-mono">{credentials.password}</dd></div>
           </dl>
+          <label className="block text-sm font-semibold">{credentials.invite.appUrl ? 'App link' : 'Web sign-in link'}
+            <input readOnly value={inviteLink} onFocus={(event) => event.currentTarget.select()} className={input + ' font-normal'} />
+          </label>
           <div className="flex flex-wrap items-center gap-3">
-            <Link to="/telecaller/login" className="font-semibold text-blue hover:underline">Telecaller sign-in</Link>
+            <button type="button" className={secondary} onClick={() => void copyInvite(inviteLink, 'Link')}>Copy link</button>
+            <button type="button" className={primary} onClick={() => void copyInvite(invitation ?? '', 'Invitation')}>Copy login details</button>
             <button type="button" className={secondary} onClick={() => setCredentials(undefined)}>Done</button>
           </div>
+          {copyStatus && <p role="status" className="text-sm text-slate-600">{copyStatus}</p>}
+          {copyStatus.startsWith('Could not') && <textarea aria-label="Invitation text" readOnly rows={5} value={invitation} className={input} />}
         </section>
       )}
       </dialog>
